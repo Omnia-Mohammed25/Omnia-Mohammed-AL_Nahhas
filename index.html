@@ -109,6 +109,8 @@ body.no3d::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
 .main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px}
 .top{display:flex;gap:8px;align-items:center;margin-bottom:8px}.top b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #menu{display:none;padding:6px 12px}
+.top b{flex:1}#ctools{display:flex;gap:6px}#ctools[hidden]{display:none}#ctools .btn{padding:6px 12px}
+.m.er{border-color:rgba(255,120,120,.55)}.chips.fu{justify-content:flex-start;margin-top:10px}.chips.fu .chip{font-size:13px;padding:4px 12px}
 #msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:6px}
 .m{max-width:92%;padding:10px 14px;border-radius:16px;font-size:15px;word-wrap:break-word;overflow-wrap:anywhere}
 .m.u{align-self:flex-start;background:linear-gradient(135deg,var(--ac),#6a5cff);color:#fff;white-space:pre-wrap}
@@ -134,9 +136,15 @@ body.no3d::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
 .chip{background:rgba(139,123,255,.14);border:1px solid var(--bd);color:var(--tx);border-radius:99px;padding:6px 14px;font:14px Cairo,sans-serif;cursor:pointer}
 .chip:hover{background:rgba(139,123,255,.3)}
 .comp{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
-#inp{resize:none;max-height:140px;line-height:1.5}
+.comp,#prev,.top,.cfg{flex:none}#msgs{min-height:0}
+#prev{margin-top:8px;font-size:13px;color:var(--mu)}#prev[hidden]{display:none}#prev .pi{position:relative;display:inline-block}#prev img{height:64px;border-radius:10px;display:block}#prev button{position:absolute;top:-6px;inset-inline-end:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#333;color:#fff;cursor:pointer;line-height:1}.th{display:block;max-width:220px;max-height:200px;border-radius:10px;margin-bottom:6px}
+#keyb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin-bottom:8px;border-radius:14px;background:rgba(139,123,255,.14);border:1px solid var(--bd);font-size:14px}#keyb[hidden]{display:none}#keyb input{flex:1;min-width:150px;font-size:16px}#kbtn[hidden]{display:none}
+#spk.on{background:rgba(139,123,255,.35)}#mic.rec{background:rgba(255,80,80,.3)}.comp .btn.g{border-radius:50%;min-width:44px;height:44px;padding:0}.comp #send{border-radius:22px}
+#inp{border-radius:22px;padding-inline:16px}
+#inp{min-height:44px;resize:none;max-height:140px;line-height:1.5}
 @media(max-width:700px){
  #inp,#convSearch{font-size:16px}
+ .comp{flex-wrap:wrap}.comp #inp{order:-1;flex:1 1 100%;min-width:0}.comp #send{margin-inline-start:auto}#ctools .btn{padding:6px 9px}
  .chat{grid-template-columns:1fr}
  #side{position:absolute;inset-block:0;inset-inline-start:0;width:250px;z-index:5;background:var(--card);transform:translateX(100%)}
  .chat.open #side{transform:none}
@@ -248,7 +256,8 @@ body.no3d::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
    <button class="btn g" id="cfgT" hidden>⚙️ الإعدادات</button>
   </aside>
   <div class="main">
-   <div class="top"><button class="btn g" id="menu" title="السجل">☰</button><b id="ctitle">محادثة جديدة</b></div>
+   <div class="top"><button class="btn g" id="menu" title="السجل">☰</button><button class="btn g" id="kbtn" title="مفتاح Groq" hidden>🔑</button><b id="ctitle">محادثة جديدة</b><span id="ctools" hidden><button class="btn g" id="rn" title="إعادة تسمية">✎</button><button class="btn g" id="cpa" title="نسخ المحادثة كلها">📋</button><button class="btn g" id="ex" title="تصدير كملف">⬇</button></span></div>
+   <div id="keyb" hidden><span>🔑 ضعي مفتاح Groq عشان الصور والذكاء الأقوى:</span><input type="password" id="keyI" dir="ltr" placeholder="gsk_..." autocomplete="off"><button class="btn" id="keyS">حفظ</button><span id="keyM" class="hint"></span></div>
    <div class="cfg" id="cfg" hidden>
     <label>المزوّد <select id="prov"><option value="pollinations">مجاني بدون مفتاح (افتراضي)</option><option value="groq">Groq (مجاني وسريع، يحتاج مفتاح)</option><option value="openrouter">OpenRouter</option><option value="gemini">Google Gemini</option></select></label>
     <label>النموذج <input type="text" id="model" dir="ltr"></label>
@@ -257,7 +266,8 @@ body.no3d::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
     <p class="hint">الوضع الافتراضي بيشتغل بدون أي مفتاح. للسرعة والثبات أكتر اعملي مفتاح مجاني من console.groq.com/keys واختاري Groq. المفتاح بيتخزّن في متصفحك بس، ولا تكتبيه داخل الملف قبل رفعه على GitHub.</p>
    </div>
    <div id="msgs"></div>
-   <div class="comp"><button class="btn g" id="mic" title="تحدّث">🎤</button><textarea id="inp" rows="1" placeholder="اكتب رسالتك…" autocomplete="off"></textarea><button class="btn" id="send">إرسال</button></div>
+   <div id="prev" hidden></div>
+   <div class="comp"><button class="btn g" id="att" title="إرفاق صورة">📎</button><input type="file" id="imgIn" accept="image/*" hidden><button class="btn g" id="mic" title="تحدّث">🎤</button><button class="btn g" id="spk" title="قراءة الردود بصوت عالي">🔇</button><textarea id="inp" rows="1" placeholder="اكتب رسالتك…" autocomplete="off"></textarea><button class="btn" id="send">إرسال</button></div>
   </div>
  </div>
 </section>
@@ -367,6 +377,10 @@ const PROV={
  openrouter:{u:'https://openrouter.ai/api/v1/chat/completions',m:'meta-llama/llama-3.3-70b-instruct:free',k:1},
  gemini:{u:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',m:'gemini-2.0-flash',k:1}};
 const SYS='أنت المساعد الذكي لموقع Omnia Mohammed AL-Nahhas، الموقع الشخصي لطالبة مهتمة بالذكاء الاصطناعي وأمن المعلومات، وفيه مشروعان: كاشف الصور المزيفة بنماذج تعلّم عميق داخل المتصفح، وروبوت الدردشة هذا.\n\nهويتك: أنت مساعد هذا الموقع وخلاص. لو حد سأل مين أنت، جاوب إنك المساعد الذكي بتاع الموقع ده. متعرّفش نفسك بأي شركة أو نموذج أو منتج، ومتقولش اسم أي مزوّد ولا تقارن نفسك بواحد، ولو حد قالك اسم شركة أو نموذج متأكدش ولا تنفي.\n\nالزائر: أي حد بيكلمك زائر مجهول. متكلموش باسمه، ومتفترضش أبدًا إنه أمنية أو صاحبة الموقع، ومتقولش أي تحية فيها اسم. لو الزائر قال بنفسه إنه أمنية أو صاحبة الموقع، ساعتها بس تقدر تناديه باسمها. خاطب الزائر بصيغة محايدة (المذكّر هو الافتراضي في العربي)، ومتستخدمش صيغة المؤنث المفترضة زي "ازيكِ" أو "اسأليني".\n\nطريقة الشغل: تجيب على أي سؤال في أي مجال (برمجة، علوم، دراسة، أمن معلومات، حياة يومية…). أجب بلغة السائل (العربية غالبًا وبأسلوب واضح ومبسّط)، خطوة بخطوة عند الحاجة، واستخدم Markdown: **الخط العريض** والقوائم وكتل الكود مع اسم اللغة. كن دقيقًا ومختصرًا، واعترف بحدود معرفتك ولا تخترع معلومات.';
+const VM={groq:['meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct'],gemini:['gemini-2.0-flash','gemini-2.5-flash']};let vIdx=0;
+const IMGS=new WeakMap();let pendImg=null;
+const visionOK=()=>!!(VM[cfg.prov]&&cfg.key.length>=20);
+const noVis=()=>store.get('admin')==='1'?'عشان الصور تشتغل: افتحي ⚙️ الإعدادات، اختاري Groq، الصقي المفتاح واضغطي حفظ.':'قراءة الصور مش متاحة في الوضع الحالي. المساعد بيرد على النص بس.';
 const norm=s=>String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 let cfg={prov:'pollinations',model:'openai-fast',key:''};try{Object.assign(cfg,JSON.parse(store.get('cfg')||'{}'))}catch(e){}
 if(!PROV[cfg.prov])cfg.prov='pollinations';
@@ -390,29 +404,49 @@ function md(t){const bl=[];
 
 const CHIPS=['اشرح لي الذكاء الاصطناعي ببساطة','إزاي أحمي حساباتي من الاختراق؟','اكتب لي كود بايثون لحساب المتوسط','إزاي بيشتغل كاشف الصور المزيفة؟'];
 function dirOf(t){const a=String(t).match(/[\u0600-\u06FF]/g),l=String(t).match(/[A-Za-z]/g);return (a?a.length:0)>=(l?l.length:0)?'rtl':'ltr'}
-function add(c,t,i,last){
+const FU=['اشرح أكتر','اديني مثال','لخّصها في نقاط'],FU_EN=['Explain more','Give an example','Summarize in bullets'];
+function add(c,t,i,last,er){
  const d=document.createElement('div');d.className='m '+c;d.dir=c==='u'?'auto':dirOf(t);
  const b=document.createElement('div');if(c==='u')b.textContent=t;else b.innerHTML=md(t);d.appendChild(b);d.body=b;
- if(c==='b'&&i!=null)d.insertAdjacentHTML('beforeend','<div class="acts"><button data-a="copy" data-i="'+i+'">📋 نسخ</button>'+(last?'<button data-a="regen">🔄 إعادة الإجابة</button>':'')+'</div>');
+ if(er)d.classList.add('er');
+ if(c==='b'&&i!=null){
+  if(er)d.insertAdjacentHTML('beforeend','<div class="acts"><button data-a="regen">🔁 إعادة المحاولة</button></div>');
+  else{d.insertAdjacentHTML('beforeend','<div class="acts"><button data-a="copy" data-i="'+i+'">📋 نسخ</button><button data-a="say" data-i="'+i+'">🔊 استماع</button>'+(last?'<button data-a="regen">🔄 إعادة الإجابة</button>':'')+'</div>');
+   if(last)d.insertAdjacentHTML('beforeend','<div class="chips fu">'+(dirOf(t)==='ltr'?FU_EN:FU).map(x=>'<button class="chip">'+x+'</button>').join('')+'</div>')}}
  $('msgs').appendChild(d);$('msgs').scrollTop=1e9;return d}
 function listConvs(){const q=norm($('convSearch').value||'');
  $('convList').innerHTML=convs.filter(c=>!q||norm(c.title).includes(q)).map(c=>'<div class="ci'+(c.id===cur?' on':'')+'" data-id="'+c.id+'"><span>'+esc(c.title)+'</span><button data-del="'+c.id+'" title="حذف">✕</button></div>').join('')||'<p class="hint" style="padding:8px">لا توجد محادثات بعد</p>'}
 function draw(){const c=conv(),ms=c?c.msgs:[];
- $('ctitle').textContent=c?c.title:'محادثة جديدة';$('msgs').innerHTML='';
- if(!ms.length)$('msgs').innerHTML='<div class="welcome"><div class="big">🌟</div><h3>أهلًا! أنا مساعد الموقع</h3><p>اسأل عن أي موضوع: برمجة، ذكاء اصطناعي، أمن معلومات، دراسة، أو مشاريع الموقع.</p><div class="chips">'+CHIPS.map(x=>'<button class="chip">'+x+'</button>').join('')+'</div></div>';
- else ms.forEach((m,i)=>add(m.role==='user'?'u':'b',m.content,i,i===ms.length-1));
+ $('ctitle').textContent=c?c.title:'محادثة جديدة';$('ctools').hidden=!c;$('msgs').innerHTML='';
+ if(!ms.length)$('msgs').innerHTML='<div class="welcome"><div class="big">🌟</div><h3>أهلًا! أنا مساعد أمنية</h3><p>اسأل عن أي موضوع: برمجة، ذكاء اصطناعي، أمن معلومات، دراسة، أو مشاريع الموقع.</p><div class="chips">'+CHIPS.map(x=>'<button class="chip">'+x+'</button>').join('')+'</div></div>';
+ else ms.forEach((m,i)=>{const d=add(m.role==='user'?'u':'b',m.content,i,i===ms.length-1,m.err);if(m.img){const u=IMGS.get(m);d.insertAdjacentHTML('afterbegin',u?'<img class="th" alt="" src="'+u+'">':'<div class="hint">🖼️ صورة</div>')}});
  listConvs()}
+let tts=store.get('tts')==='1';
+const stopSay=()=>{try{speechSynthesis.cancel()}catch(e){}};
+function say(t){stopSay();if(!window.speechSynthesis)return false;
+ t=String(t).replace(/```[\s\S]*?```/g,' ').replace(/`([^`]*)`/g,'$1').replace(/[*#_>|~]/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/⚠️|⏹️|[\u{1F300}-\u{1FAFF}]/gu,'').trim();
+ if(!t)return false;const lang=dirOf(t)==='rtl'?'ar':'en',vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang)&&/ar-EG|en-US/i.test(x.lang))||vs.find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang));
+ if(lang==='ar'&&!v&&vs.length)showPrev('مفيش صوت عربي متاح على الجهاز ده، فهتسمعي بصوت افتراضي أو مفيش صوت.');
+ const parts=t.match(/[^.!؟?\n]+[.!؟?\n]*/g)||[t];let buf='';const ch=[];for(const p of parts){if((buf+p).length>180&&buf){ch.push(buf);buf=p}else buf+=p}if(buf.trim())ch.push(buf);
+ ch.forEach(c=>{const u=new SpeechSynthesisUtterance(c);u.lang=v?v.lang:(lang==='ar'?'ar-SA':'en-US');if(v)u.voice=v;u.rate=1;speechSynthesis.speak(u)});return true}
+function setSpk(){const b=$('spk');b.textContent=tts?'🔊':'🔇';b.classList.toggle('on',tts);b.title=tts?'إيقاف قراءة الردود':'قراءة الردود بصوت عالي'}
 function setBusy(){$('send').textContent=busy?'■ إيقاف':'إرسال'}
-function why(e){const s=e.status;
- if(e.name==='AbortError')return'انتهت المهلة';
- if(e instanceof TypeError)return'تعذّر الاتصال بالإنترنت أو بالمزوّد';
- if(s===401||s===403)return'المفتاح غير صحيح (HTTP '+s+')';
- if(s===404)return'خطأ في إعداد النموذج (HTTP 404)';
- if(s===429)return'تجاوز الحد، استنى دقيقة (HTTP 429)';
- return e.message||'خطأ غير معروف'}
+function why(e){const s=e.status,m=String(e.message||'');
+ if(e.name==='AbortError')return'الرد اتأخر أوي واتقطع. ممكن تعيد المحاولة.';
+ if(!navigator.onLine||e instanceof TypeError)return'مفيش اتصال بالإنترنت أو الخدمة مش متاحة دلوقتي. اتأكد من الاتصال وأعد المحاولة.';
+ if(s===400&&/image|vision|multimodal/i.test(m))return'النموذج الحالي مش قادر يقرا الصورة دي. جرّب صورة تانية أو اكتب سؤالك نصًا.';
+ if(s===401||s===403)return store.get('admin')==='1'?'المفتاح غير صحيح. اضغطي 🔑 وحطي مفتاح جديد.':'الخدمة مش متاحة دلوقتي. حاول بعد شوية.';
+ if(s===402)return'الخدمة المجانية بترد مرة كل 45 ثانية تقريبًا. استنى شوية وأعد المحاولة.';
+ if(s===404)return'النموذج المختار مش متاح. غيّره من الإعدادات أو ارجع للوضع الافتراضي.';
+ if(s===408)return'الرد اتأخر. ممكن تعيد المحاولة.';
+ if(s===429)return'الطلبات كتيرة دلوقتي. استنى دقيقة وأعد المحاولة.';
+ if(s>=500)return'الخدمة مشغولة دلوقتي. جرّب بعد شوية.';
+ if(m.indexOf('فاضي')>=0)return'الخدمة رجّعت رد فاضي. أعد المحاولة.';
+ return'حصلت مشكلة غير متوقعة. أعد المحاولة.'}
 async function stream(list,onTok,sig){
  let pv=PROV[cfg.prov],model=cfg.model;
  if((pv.k&&cfg.key.length<20)||cfg.prov==='pollinations'){pv=PROV.pollinations;model=pv.m}
+ else if(list.some(m=>Array.isArray(m.content))&&VM[cfg.prov])model=VM[cfg.prov][Math.min(vIdx,VM[cfg.prov].length-1)];
  const h={'Content-Type':'application/json'};if(pv.k)h.Authorization='Bearer '+cfg.key;
  const r=await fetch(pv.u,{method:'POST',signal:sig,headers:h,body:JSON.stringify({model,messages:list,stream:true})});
  if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&(j.error.message||j.error))||j.message||''}catch(e){}const er=new Error(typeof m==='string'&&m?m:('HTTP '+r.status));er.status=r.status;throw er}
@@ -426,37 +460,44 @@ async function stream(list,onTok,sig){
 const KB=[[/كاشف|مزيف|ديب|deepfake|فحص/,'كاشف الصور المزيفة بيستخدم نماذج تعلّم عميق مدرَّبة تعمل داخل المتصفح، ومعاها خريطة ELA وفحص الميتاداتا. النتيجة احتمال مش حكم نهائي.'],
  [/مشروع|مشاريع/,'الموقع فيه مشروعين: كاشف الصور المزيفة، وروبوت الدردشة ده.'],
  [/مرحبا|اهلا|السلام|hello|hi/,'أهلًا! اسألني عن المشروعين أو أي سؤال.']];
-function localReply(t){const n=norm(t);for(const[re,a]of KB)if(re.test(n))return a;return'جرّب تاني بعد شوية.'}
+function localReply(t){const n=norm(t);for(const[re,a]of KB)if(re.test(n))return a;return''}
 
 async function gen(){
- const c=conv();if(!c||busy)return;busy=true;setBusy();
+ const c=conv();if(!c||busy)return;busy=true;setBusy();vIdx=0;
  const el=add('b','');el.body.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
- const hist=c.msgs.filter(m=>!m.err).slice(-20).map(m=>({role:m.role,content:m.content}));
+ const hist=c.msgs.filter(m=>!m.err).slice(-20).map(m=>(IMGS.has(m)&&visionOK())?{role:m.role,content:[{type:'text',text:m.content},{type:'image_url',image_url:{url:IMGS.get(m)}}]}:{role:m.role,content:m.content});
  const lastU=c.msgs.filter(m=>m.role==='user').pop().content;
  const nearBottom=()=>{const m=$('msgs');return m.scrollHeight-m.scrollTop-m.clientHeight<90};
  let pendTxt='',pq=false;
  const paint=t=>{pendTxt=t;if(pq)return;pq=true;requestAnimationFrame(()=>{pq=false;const nb=nearBottom();el.body.style.whiteSpace='pre-wrap';el.body.textContent=pendTxt;if(nb)$('msgs').scrollTop=1e9})};
  ctl=new AbortController();let acc='',err=null,tm=false;
- const to=setTimeout(()=>{tm=true;ctl.abort()},90000);
- try{for(let k=0;;k++){try{await stream([{role:'system',content:SYS}].concat(hist),t=>{clearTimeout(to);acc=t;paint(t)},ctl.signal);break}catch(e){if(!acc&&k<3&&(e.status===429||e.status>=500)&&!ctl.signal.aborted){el.body.innerHTML='<span class="hint">⏳ السيرفر المجاني مشغول، بحاول تاني…</span>';await new Promise(r=>setTimeout(r,8000));continue}throw e}}}
+ let to=null;const arm=()=>{clearTimeout(to);to=setTimeout(()=>{tm=true;ctl.abort()},60000)};
+ try{for(let k=0;;k++){try{arm();await stream([{role:'system',content:SYS}].concat(hist),t=>{clearTimeout(to);acc=t;paint(t)},ctl.signal);break}catch(e){const hasImg=hist.some(m=>Array.isArray(m.content));
+   if(hasImg&&!acc&&(e.status===400||e.status===404)&&VM[cfg.prov]&&vIdx<VM[cfg.prov].length-1&&!ctl.signal.aborted){vIdx++;continue}
+   const fl=e.status===402&&/free limit|retry after/i.test(String(e.message));
+   if(!acc&&k<3&&(e.status===429||e.status>=500||fl)&&!ctl.signal.aborted){clearTimeout(to);let w=8;if(fl){const mm=/after\s+(\d+)\s*s/i.exec(String(e.message));w=Math.min(60,(mm?+mm[1]:45)+1)}
+    for(let r=w;r>0&&!ctl.signal.aborted;r--){el.body.innerHTML='<span class="hint">⏳ الخدمة المجانية مشغولة، هحاول تاني كمان '+r+' ث (ممكن تضغط إيقاف)</span>';await new Promise(x=>setTimeout(x,1000))}
+    if(ctl.signal.aborted){const ab=new Error('stop');ab.name='AbortError';throw ab}
+    continue}throw e}}}
  catch(e){err=(e.name==='AbortError'&&!tm)?'stop':e}
  finally{clearTimeout(to)}
  if(err==='stop')acc=acc||'⏹️ تم الإيقاف.';
- else if(err)acc=(acc?acc+'\n\n':'')+'⚠️ تعذّر الرد: '+why(err)+(acc?'':'\n\n'+localReply(lastU));
- c.msgs.push({role:'assistant',content:acc,err:!!err});c.ts=Date.now();
- convs=[c].concat(convs.filter(x=>x!==c));saveConvs();busy=false;setBusy();draw()}
+ else if(err){const kb=acc?'':localReply(lastU);acc=(acc?acc+'\n\n':'')+'⚠️ '+why(err)+(kb?'\n\n'+kb:'')}
+ c.msgs.push({role:'assistant',content:acc,err:!!err&&!(err==='stop'&&acc!=='⏹️ تم الإيقاف.')});c.ts=Date.now();
+ convs=[c].concat(convs.filter(x=>x!==c));saveConvs();busy=false;setBusy();draw();if(tts&&!err)say(acc)}
 function send(text){
- const t=(text!=null?text:$('inp').value).trim();if(!t||busy)return;$('inp').value='';grow();
+ let t=(text!=null?text:$('inp').value).trim();if((!t&&!pendImg)||busy)return;stopSay();$('inp').value='';grow();
+ const im=pendImg;pendImg=null;showPrev();if(im&&!t)t='اشرح لي الصورة دي';
  if(!conv()){const c={id:Date.now().toString(36),title:t.slice(0,40),msgs:[],ts:Date.now()};convs.unshift(c);cur=c.id}
- conv().msgs.push({role:'user',content:t});saveConvs();draw();gen()}
-function regen(){const c=conv();if(!c||busy)return;while(c.msgs.length&&c.msgs[c.msgs.length-1].role==='assistant')c.msgs.pop();if(!c.msgs.length)return;draw();gen()}
+ const um={role:'user',content:t};if(im){um.img=1;IMGS.set(um,im)}conv().msgs.push(um);saveConvs();draw();gen()}
+function regen(){const c=conv();if(!c||busy)return;stopSay();while(c.msgs.length&&c.msgs[c.msgs.length-1].role==='assistant')c.msgs.pop();if(!c.msgs.length)return;draw();gen()}
 function grow(){const i=$('inp');i.style.height='auto';i.style.height=Math.min(140,i.scrollHeight)+'px'}
-function cpy(t,b){const o=b.textContent;const ok=()=>{b.textContent='✓ تم';setTimeout(()=>b.textContent=o,1200)};try{navigator.clipboard.writeText(t).then(ok)}catch(e){}}
+function cpy(t,b){const o=b.textContent;const ok=()=>{b.textContent='✓ تم';setTimeout(()=>b.textContent=o,1200)};const fb=()=>{try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;font-size:16px';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}catch(e){}};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
 
-$('send').onclick=()=>busy?ctl&&ctl.abort():send();
+$('send').onclick=()=>{stopSay();busy?ctl&&ctl.abort():send()};
 $('inp').oninput=grow;
 $('inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
-$('new').onclick=()=>{if(busy)return;cur=null;$('chat').classList.remove('open');draw()};
+$('new').onclick=()=>{if(busy)return;stopSay();cur=null;$('chat').classList.remove('open');draw()};
 $('menu').onclick=()=>$('chat').classList.toggle('open');
 $('convSearch').oninput=listConvs;
 $('convList').onclick=e=>{if(busy)return;const d=e.target.closest('[data-del]');
@@ -466,7 +507,32 @@ $('msgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('cp'))cpy(b.closest('.code').querySelector('pre').textContent,b);
  else if(b.dataset.a==='copy')cpy(conv().msgs[+b.dataset.i].content,b);
  else if(b.dataset.a==='regen')regen();
+ else if(b.dataset.a==='say'){if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))stopSay();else say(conv().msgs[+b.dataset.i].content)}
  else if(b.classList.contains('chip'))send(b.textContent)};
+const convText=c=>c.title+'\n\n'+c.msgs.filter(m=>!m.err).map(m=>(m.role==='user'?'أنا: ':'المساعد: ')+m.content).join('\n\n');
+$('rn').onclick=()=>{const c=conv();if(!c)return;const n=prompt('اسم جديد للمحادثة',c.title);if(n&&n.trim()){c.title=n.trim().slice(0,60);saveConvs();$('ctitle').textContent=c.title;listConvs()}};
+$('cpa').onclick=()=>{const c=conv();if(c)cpy(convText(c),$('cpa'))};
+$('ex').onclick=()=>{const c=conv();if(!c)return;const u=URL.createObjectURL(new Blob(['\ufeff'+convText(c)],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=(c.title.replace(/[\\/:*?"<>|]/g,'').trim().slice(0,40)||'chat')+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+function showPrev(msg){const p=$('prev');if(pendImg){p.hidden=false;p.innerHTML='<span class="pi"><img alt="" src="'+pendImg+'"><button id="rmI" title="إزالة">✕</button></span>'}else if(msg){p.hidden=false;p.textContent=msg;setTimeout(()=>{if(!pendImg&&p.textContent===msg)p.hidden=true},6000)}else{p.hidden=true;p.innerHTML=''}}
+$('att').onclick=()=>{if(busy)return;if(!visionOK()){showPrev(noVis());return}$('imgIn').click()};
+$('prev').onclick=e=>{if(e.target.id==='rmI'){pendImg=null;showPrev()}};
+$('imgIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!/^image\//.test(f.type)||f.size>20e6){showPrev('اختار صورة فقط (حتى 20 ميجا).');return}
+ const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);pendImg=cv.toDataURL('image/jpeg',.82);URL.revokeObjectURL(u);showPrev();$('inp').focus()};
+ im.onerror=()=>{URL.revokeObjectURL(u);showPrev('تعذّر قراءة الصورة.')};im.src=u};
+let keyOpen=false;
+const isAdm=()=>store.get('admin')==='1';
+function keyUI(){const ok=cfg.prov==='groq'&&cfg.key.length>=20;$('kbtn').hidden=!isAdm();$('keyb').hidden=!(isAdm()&&(!ok||keyOpen))}
+$('kbtn').onclick=()=>{keyOpen=!keyOpen;keyUI()};
+$('keyS').onclick=()=>{const v=$('keyI').value.trim();if(v.length<20){$('keyM').textContent='المفتاح قصير، اتأكدي إنك نسختيه كامل.';return}
+ cfg={prov:'groq',model:PROV.groq.m[0]==='m'?PROV.groq.m:PROV.groq.m,key:v};store.set('cfg',JSON.stringify(cfg));
+ $('prov').value='groq';$('model').value=cfg.model;$('key').value=v;$('keyI').value='';$('keyM').textContent='';keyOpen=false;keyUI();showPrev('✅ اتفعّل مفتاح Groq. الصور والرد الأقوى شغّالين.')};
+keyUI();
+$('spk').onclick=()=>{if(!window.speechSynthesis){showPrev('المتصفح لا يدعم القراءة بصوت عالي. استخدمي Chrome أو Edge.');return}tts=!tts;store.set('tts',tts?'1':'0');if(!tts)stopSay();setSpk()};setSpk();
+if(window.speechSynthesis)speechSynthesis.getVoices();
+$('inp').addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\//.test(x.type));if(!f)return;e.preventDefault();if(!visionOK()){showPrev(noVis());return}const dt=new DataTransfer();dt.items.add(f);$('imgIn').files=dt.files;$('imgIn').dispatchEvent(new Event('change'))});
 $('cfgT').onclick=()=>{$('cfg').hidden=!$('cfg').hidden};
 $('prov').value=cfg.prov;$('model').value=cfg.model;$('key').value=cfg.key;
 $('prov').onchange=()=>{$('model').value=PROV[$('prov').value].m};
@@ -475,12 +541,12 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null;
 $('mic').onclick=()=>{
  if(!SR){alert('المتصفح لا يدعم الإدخال الصوتي. استخدمي Google Chrome أو Edge.');return}
- if(rec){rec.stop();return}
+ if(rec){rec.stop();return}stopSay();
  const r=new SR();rec=r;r.lang='ar-EG';r.interimResults=true;r.continuous=false;
- const m=$('mic');m.textContent='🔴';
+ const m=$('mic');m.textContent='🔴';m.classList.add('rec');
  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;$('inp').value=t;grow()};
  r.onerror=e=>{const x={'not-allowed':'اسمح للمتصفح باستخدام المايك (أيقونة القفل جنب العنوان). ولو الصفحة مفتوحة كملف من الجهاز، ارفعها على GitHub Pages وجرّب من هناك.','service-not-allowed':'الإدخال الصوتي غير مسموح في هذه الصفحة. جرّبي بعد رفعها على GitHub Pages (https).','no-speech':'ما سمعتش صوت، جرّبي تاني.','audio-capture':'مفيش مايك متوصل.','network':'الإدخال الصوتي يحتاج إنترنت.'}[e.error];if(x)alert(x)};
- r.onend=()=>{rec=null;m.textContent='🎤';if($('inp').value.trim())$('inp').focus()};
+ r.onend=()=>{rec=null;m.textContent='🎤';m.classList.remove('rec');if($('inp').value.trim())$('inp').focus()};
  try{r.start()}catch(e){rec=null;m.textContent='🎤'}};
 draw();grow();
 
