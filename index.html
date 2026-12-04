@@ -373,17 +373,22 @@ $('evRun').onclick=async()=>{
 /* ============ المشروع الثاني: روبوت الدردشة (سجل محادثات + بث مباشر) ============ */
 const PROV={
  pollinations:{u:'https://text.pollinations.ai/openai',m:'openai-fast',k:0},
- groq:{u:'https://api.groq.com/openai/v1/chat/completions',m:'llama-3.3-70b-versatile',k:1},
+ groq:{u:'https://api.groq.com/openai/v1/chat/completions',m:'openai/gpt-oss-120b',k:1},
  openrouter:{u:'https://openrouter.ai/api/v1/chat/completions',m:'meta-llama/llama-3.3-70b-instruct:free',k:1},
  gemini:{u:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',m:'gemini-2.0-flash',k:1}};
 const SYS='أنت المساعد الذكي لموقع Omnia Mohammed AL-Nahhas، الموقع الشخصي لطالبة مهتمة بالذكاء الاصطناعي وأمن المعلومات، وفيه مشروعان: كاشف الصور المزيفة بنماذج تعلّم عميق داخل المتصفح، وروبوت الدردشة هذا.\n\nهويتك: أنت مساعد هذا الموقع وخلاص. لو حد سأل مين أنت، جاوب إنك المساعد الذكي بتاع الموقع ده. متعرّفش نفسك بأي شركة أو نموذج أو منتج، ومتقولش اسم أي مزوّد ولا تقارن نفسك بواحد، ولو حد قالك اسم شركة أو نموذج متأكدش ولا تنفي.\n\nالزائر: أي حد بيكلمك زائر مجهول. متكلموش باسمه، ومتفترضش أبدًا إنه أمنية أو صاحبة الموقع، ومتقولش أي تحية فيها اسم. لو الزائر قال بنفسه إنه أمنية أو صاحبة الموقع، ساعتها بس تقدر تناديه باسمها. خاطب الزائر بصيغة محايدة (المذكّر هو الافتراضي في العربي)، ومتستخدمش صيغة المؤنث المفترضة زي "ازيكِ" أو "اسأليني".\n\nطريقة الشغل: تجيب على أي سؤال في أي مجال (برمجة، علوم، دراسة، أمن معلومات، حياة يومية…). أجب بلغة السائل (العربية غالبًا وبأسلوب واضح ومبسّط)، خطوة بخطوة عند الحاجة، واستخدم Markdown: **الخط العريض** والقوائم وكتل الكود مع اسم اللغة. كن دقيقًا ومختصرًا، واعترف بحدود معرفتك ولا تخترع معلومات.';
-const VM={groq:['meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct'],gemini:['gemini-2.0-flash','gemini-2.5-flash']};let vIdx=0;
+const VM={groq:['qwen/qwen3.8-27b','qwen/qwen3.6-27b'],gemini:['gemini-2.0-flash','gemini-2.5-flash']};
+const TM={groq:['openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3.8-27b']};
+let mIdx=0,tried=[];
+const chainFor=(p,img)=>img?(VM[p]||null):(TM[p]||null);
+const clean=t=>String(t).replace(/<think>[\s\S]*?(<\/think>|$)/g,'').replace(/^\s+/,'');
 const IMGS=new WeakMap();let pendImg=null;
 const visionOK=()=>!!(VM[cfg.prov]&&cfg.key.length>=20);
 const noVis=()=>store.get('admin')==='1'?'عشان الصور تشتغل: افتحي ⚙️ الإعدادات، اختاري Groq، الصقي المفتاح واضغطي حفظ.':'قراءة الصور مش متاحة في الوضع الحالي. المساعد بيرد على النص بس.';
 const norm=s=>String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 let cfg={prov:'pollinations',model:'openai-fast',key:''};try{Object.assign(cfg,JSON.parse(store.get('cfg')||'{}'))}catch(e){}
 if(!PROV[cfg.prov])cfg.prov='pollinations';
+if(cfg.prov==='groq'&&(!cfg.model||/llama-/i.test(cfg.model))){cfg.model=PROV.groq.m;store.set('cfg',JSON.stringify(cfg))}
 let convs=[];try{convs=JSON.parse(store.get('convs')||'[]')}catch(e){}
 let cur=convs.length?convs[0].id:null,busy=false,ctl=null;
 const conv=()=>convs.find(c=>c.id===cur);
@@ -437,7 +442,7 @@ function why(e){const s=e.status,m=String(e.message||'');
  if(s===400&&/image|vision|multimodal/i.test(m))return'النموذج الحالي مش قادر يقرا الصورة دي. جرّب صورة تانية أو اكتب سؤالك نصًا.';
  if(s===401||s===403)return store.get('admin')==='1'?'المفتاح غير صحيح. اضغطي 🔑 وحطي مفتاح جديد.':'الخدمة مش متاحة دلوقتي. حاول بعد شوية.';
  if(s===402)return'الخدمة المجانية بترد مرة كل 45 ثانية تقريبًا. استنى شوية وأعد المحاولة.';
- if(s===404)return'النموذج المختار مش متاح. غيّره من الإعدادات أو ارجع للوضع الافتراضي.';
+ if(s===404||(s===400&&/model|decommission/i.test(m)))return'النموذج مش متاح دلوقتي'+(tried.length?' (جرّبت: '+[...new Set(tried)].join('، ')+')':'')+'. أعد المحاولة بعد شوية.';
  if(s===408)return'الرد اتأخر. ممكن تعيد المحاولة.';
  if(s===429)return'الطلبات كتيرة دلوقتي. استنى دقيقة وأعد المحاولة.';
  if(s>=500)return'الخدمة مشغولة دلوقتي. جرّب بعد شوية.';
@@ -446,16 +451,17 @@ function why(e){const s=e.status,m=String(e.message||'');
 async function stream(list,onTok,sig){
  let pv=PROV[cfg.prov],model=cfg.model;
  if((pv.k&&cfg.key.length<20)||cfg.prov==='pollinations'){pv=PROV.pollinations;model=pv.m}
- else if(list.some(m=>Array.isArray(m.content))&&VM[cfg.prov])model=VM[cfg.prov][Math.min(vIdx,VM[cfg.prov].length-1)];
+ else{const ch=chainFor(cfg.prov,list.some(m=>Array.isArray(m.content)));if(ch)model=ch[Math.min(mIdx,ch.length-1)]}
+ tried.push(model);
  const h={'Content-Type':'application/json'};if(pv.k)h.Authorization='Bearer '+cfg.key;
  const r=await fetch(pv.u,{method:'POST',signal:sig,headers:h,body:JSON.stringify({model,messages:list,stream:true})});
  if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&(j.error.message||j.error))||j.message||''}catch(e){}const er=new Error(typeof m==='string'&&m?m:('HTTP '+r.status));er.status=r.status;throw er}
  const ct=r.headers.get('content-type')||'';
- if(!r.body||!ct.includes('event-stream')){const d=await r.json();const t=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;if(!t)throw new Error('الرد جه فاضي');onTok(t);return t}
+ if(!r.body||!ct.includes('event-stream')){const d=await r.json();const t=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;if(!t)throw new Error('الرد جه فاضي');onTok(clean(t));return t}
  const rd=r.body.getReader(),dc=new TextDecoder();let buf='',full='';
  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});const ls=buf.split('\n');buf=ls.pop();
   for(const l of ls){const s=l.trim();if(!s.startsWith('data:'))continue;const p=s.slice(5).trim();if(p==='[DONE]')continue;
-   try{const j=JSON.parse(p),dl=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(dl){full+=dl;onTok(full)}}catch(e){}}}
+   try{const j=JSON.parse(p),dl=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(dl){full+=dl;const cl=clean(full);if(cl)onTok(cl)}}catch(e){}}}
  if(!full)throw new Error('الرد جه فاضي');return full}
 const KB=[[/كاشف|مزيف|ديب|deepfake|فحص/,'كاشف الصور المزيفة بيستخدم نماذج تعلّم عميق مدرَّبة تعمل داخل المتصفح، ومعاها خريطة ELA وفحص الميتاداتا. النتيجة احتمال مش حكم نهائي.'],
  [/مشروع|مشاريع/,'الموقع فيه مشروعين: كاشف الصور المزيفة، وروبوت الدردشة ده.'],
@@ -463,7 +469,7 @@ const KB=[[/كاشف|مزيف|ديب|deepfake|فحص/,'كاشف الصور ال�
 function localReply(t){const n=norm(t);for(const[re,a]of KB)if(re.test(n))return a;return''}
 
 async function gen(){
- const c=conv();if(!c||busy)return;busy=true;setBusy();vIdx=0;
+ const c=conv();if(!c||busy)return;busy=true;setBusy();mIdx=0;tried=[];
  const el=add('b','');el.body.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
  const hist=c.msgs.filter(m=>!m.err).slice(-20).map(m=>(IMGS.has(m)&&visionOK())?{role:m.role,content:[{type:'text',text:m.content},{type:'image_url',image_url:{url:IMGS.get(m)}}]}:{role:m.role,content:m.content});
  const lastU=c.msgs.filter(m=>m.role==='user').pop().content;
@@ -473,7 +479,7 @@ async function gen(){
  ctl=new AbortController();let acc='',err=null,tm=false;
  let to=null;const arm=()=>{clearTimeout(to);to=setTimeout(()=>{tm=true;ctl.abort()},60000)};
  try{for(let k=0;;k++){try{arm();await stream([{role:'system',content:SYS}].concat(hist),t=>{clearTimeout(to);acc=t;paint(t)},ctl.signal);break}catch(e){const hasImg=hist.some(m=>Array.isArray(m.content));
-   if(hasImg&&!acc&&(e.status===400||e.status===404)&&VM[cfg.prov]&&vIdx<VM[cfg.prov].length-1&&!ctl.signal.aborted){vIdx++;continue}
+   const ch0=chainFor(cfg.prov,hasImg);if(ch0&&!acc&&(e.status===400||e.status===404)&&mIdx<ch0.length-1&&!ctl.signal.aborted){mIdx++;continue}
    const fl=e.status===402&&/free limit|retry after/i.test(String(e.message));
    if(!acc&&k<3&&(e.status===429||e.status>=500||fl)&&!ctl.signal.aborted){clearTimeout(to);let w=8;if(fl){const mm=/after\s+(\d+)\s*s/i.exec(String(e.message));w=Math.min(60,(mm?+mm[1]:45)+1)}
     for(let r=w;r>0&&!ctl.signal.aborted;r--){el.body.innerHTML='<span class="hint">⏳ الخدمة المجانية مشغولة، هحاول تاني كمان '+r+' ث (ممكن تضغط إيقاف)</span>';await new Promise(x=>setTimeout(x,1000))}
@@ -536,7 +542,7 @@ $('inp').addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardD
 $('cfgT').onclick=()=>{$('cfg').hidden=!$('cfg').hidden};
 $('prov').value=cfg.prov;$('model').value=cfg.model;$('key').value=cfg.key;
 $('prov').onchange=()=>{$('model').value=PROV[$('prov').value].m};
-$('save').onclick=()=>{cfg={prov:$('prov').value,model:$('model').value.trim(),key:$('key').value.trim()};store.set('cfg',JSON.stringify(cfg));$('cmsg').textContent='✅ اتحفظ.'};
+$('save').onclick=()=>{cfg={prov:$('prov').value,model:$('model').value.trim(),key:$('key').value.trim()};if(cfg.prov==='groq'&&(!cfg.model||/llama-/i.test(cfg.model))){cfg.model=PROV.groq.m;$('model').value=cfg.model};store.set('cfg',JSON.stringify(cfg));$('cmsg').textContent='✅ اتحفظ.'};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null;
 $('mic').onclick=()=>{
