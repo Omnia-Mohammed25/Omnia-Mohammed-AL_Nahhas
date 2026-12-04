@@ -42,7 +42,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Omnia">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--bg:#0b1020;--card:#141b34;--tx:#eef1fb;--mu:#9aa6c8;--ac:#8b7bff;--ac2:#35e0c2;--bd:#26305a;--ok:#35e0c2;--bad:#ff6b8a;--wn:#ffc857;color-scheme:dark light}
 @media(prefers-color-scheme:light){:root{--bg:#f5f6fc;--card:#fff;--tx:#14183a;--mu:#5d6690;--bd:#dde1f3}}
@@ -136,7 +137,7 @@ body.no3d::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
 .chip{background:rgba(139,123,255,.14);border:1px solid var(--bd);color:var(--tx);border-radius:99px;padding:6px 14px;font:14px Cairo,sans-serif;cursor:pointer}
 .chip:hover{background:rgba(139,123,255,.3)}
 .comp{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
-.comp,#prev,.top,.cfg{flex:none}#msgs{min-height:0}
+.comp,#prev,.top{flex:none}.cfg{flex:none;max-height:46vh;overflow:auto}#msgs{min-height:0}
 #prev{margin-top:8px;font-size:13px;color:var(--mu)}#prev[hidden]{display:none}#prev .pi{position:relative;display:inline-block}#prev img{height:64px;border-radius:10px;display:block}#prev button{position:absolute;top:-6px;inset-inline-end:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#333;color:#fff;cursor:pointer;line-height:1}.th{display:block;max-width:220px;max-height:200px;border-radius:10px;margin-bottom:6px}
 #keyb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin-bottom:8px;border-radius:14px;background:rgba(139,123,255,.14);border:1px solid var(--bd);font-size:14px}#keyb[hidden]{display:none}#keyb input{flex:1;min-width:150px;font-size:16px}#kbtn[hidden]{display:none}
 #spk.on{background:rgba(139,123,255,.35)}#mic.rec{background:rgba(255,80,80,.3)}.comp .btn.g{border-radius:50%;min-width:44px;height:44px;padding:0}.comp #send{border-radius:22px}
@@ -257,11 +258,12 @@ body.no3d::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
   </aside>
   <div class="main">
    <div class="top"><button class="btn g" id="menu" title="السجل">☰</button><button class="btn g" id="kbtn" title="مفتاح Groq" hidden>🔑</button><b id="ctitle">محادثة جديدة</b><span id="ctools" hidden><button class="btn g" id="rn" title="إعادة تسمية">✎</button><button class="btn g" id="cpa" title="نسخ المحادثة كلها">📋</button><button class="btn g" id="ex" title="تصدير كملف">⬇</button></span></div>
-   <div id="keyb" hidden><span>🔑 ضعي مفتاح Groq عشان الصور والذكاء الأقوى:</span><input type="password" id="keyI" dir="ltr" placeholder="gsk_..." autocomplete="off"><button class="btn" id="keyS">حفظ</button><span id="keyM" class="hint"></span></div>
+   <div id="keyb" hidden><span>🔑 ضعي مفتاح Groq أو رابط السيرفر عشان الصور والذكاء الأقوى:</span><input type="password" id="keyI" dir="ltr" placeholder="gsk_..." autocomplete="off"><input type="text" id="proxyI" dir="ltr" placeholder="رابط السيرفر https://…workers.dev (اختياري)" autocomplete="off"><button class="btn" id="keyS">حفظ</button><span id="keyM" class="hint"></span></div>
    <div class="cfg" id="cfg" hidden>
     <label>المزوّد <select id="prov"><option value="pollinations">مجاني بدون مفتاح (افتراضي)</option><option value="groq">Groq (مجاني وسريع، يحتاج مفتاح)</option><option value="openrouter">OpenRouter</option><option value="gemini">Google Gemini</option></select></label>
     <label>النموذج <input type="text" id="model" dir="ltr"></label>
     <label>مفتاح API (اختياري) <input type="password" id="key" dir="ltr" placeholder="الصقي المفتاح هنا" autocomplete="off"></label>
+    <label>رابط السيرفر (اختياري) <input type="text" id="proxyS" dir="ltr" placeholder="https://…workers.dev" autocomplete="off"></label>
     <div class="row" style="margin:0"><button class="btn" id="save">حفظ</button></div><p class="hint" id="cmsg"></p>
     <p class="hint">الوضع الافتراضي بيشتغل بدون أي مفتاح. للسرعة والثبات أكتر اعملي مفتاح مجاني من console.groq.com/keys واختاري Groq. المفتاح بيتخزّن في متصفحك بس، ولا تكتبيه داخل الملف قبل رفعه على GitHub.</p>
    </div>
@@ -275,7 +277,6 @@ body.no3d::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
 <p style="text-align:center;color:var(--mu);font-size:13px;padding:24px 0">© 2026 Omnia Mohammed AL-Nahhas</p>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
@@ -373,18 +374,21 @@ $('evRun').onclick=async()=>{
 /* ============ المشروع الثاني: روبوت الدردشة (سجل محادثات + بث مباشر) ============ */
 const PROV={
  pollinations:{u:'https://text.pollinations.ai/openai',m:'openai-fast',k:0},
- groq:{u:'https://api.groq.com/openai/v1/chat/completions',m:'openai/gpt-oss-120b',k:1},
+ groq:{u:'https://api.groq.com/openai/v1/chat/completions',m:'openai/gpt-oss-20b',k:1},
  openrouter:{u:'https://openrouter.ai/api/v1/chat/completions',m:'meta-llama/llama-3.3-70b-instruct:free',k:1},
  gemini:{u:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',m:'gemini-2.0-flash',k:1}};
 const SYS='أنت المساعد الذكي لموقع Omnia Mohammed AL-Nahhas، الموقع الشخصي لطالبة مهتمة بالذكاء الاصطناعي وأمن المعلومات، وفيه مشروعان: كاشف الصور المزيفة بنماذج تعلّم عميق داخل المتصفح، وروبوت الدردشة هذا.\n\nهويتك: أنت مساعد هذا الموقع وخلاص. لو حد سأل مين أنت، جاوب إنك المساعد الذكي بتاع الموقع ده. متعرّفش نفسك بأي شركة أو نموذج أو منتج، ومتقولش اسم أي مزوّد ولا تقارن نفسك بواحد، ولو حد قالك اسم شركة أو نموذج متأكدش ولا تنفي.\n\nالزائر: أي حد بيكلمك زائر مجهول. متكلموش باسمه، ومتفترضش أبدًا إنه أمنية أو صاحبة الموقع، ومتقولش أي تحية فيها اسم. لو الزائر قال بنفسه إنه أمنية أو صاحبة الموقع، ساعتها بس تقدر تناديه باسمها. خاطب الزائر بصيغة محايدة (المذكّر هو الافتراضي في العربي)، ومتستخدمش صيغة المؤنث المفترضة زي "ازيكِ" أو "اسأليني".\n\nطريقة الشغل: تجيب على أي سؤال في أي مجال (برمجة، علوم، دراسة، أمن معلومات، حياة يومية…). أجب بلغة السائل (العربية غالبًا وبأسلوب واضح ومبسّط)، خطوة بخطوة عند الحاجة، واستخدم Markdown: **الخط العريض** والقوائم وكتل الكود مع اسم اللغة. كن دقيقًا ومختصرًا، واعترف بحدود معرفتك ولا تخترع معلومات.';
 const VM={groq:['qwen/qwen3.8-27b','qwen/qwen3.6-27b'],gemini:['gemini-2.0-flash','gemini-2.5-flash']};
-const TM={groq:['openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3.8-27b']};
+const TM={groq:['openai/gpt-oss-20b','openai/gpt-oss-120b','qwen/qwen3.8-27b']};
 let mIdx=0,tried=[];
 const chainFor=(p,img)=>img?(VM[p]||null):(TM[p]||null);
 const clean=t=>String(t).replace(/<think>[\s\S]*?(<\/think>|$)/g,'').replace(/^\s+/,'');
 const IMGS=new WeakMap();let pendImg=null;
-const visionOK=()=>!!(VM[cfg.prov]&&cfg.key.length>=20);
-const noVis=()=>store.get('admin')==='1'?'عشان الصور تشتغل: افتحي ⚙️ الإعدادات، اختاري Groq، الصقي المفتاح واضغطي حفظ.':'قراءة الصور مش متاحة في الوضع الحالي. المساعد بيرد على النص بس.';
+const DEFAULT_PROXY='https://omnia-groq.omz9a012345.workers.dev';/* رابط السيرفر الافتراضي لكل الزوار (يتحط هنا بعد إنشاء الـ Worker) */
+const okUrl=u=>/^https:\/\/[^\s"'<>]+$/.test(String(u||'').trim());
+const proxyUrl=()=>{const u=String(cfg.proxy||DEFAULT_PROXY||'').trim();return okUrl(u)?u:''};
+const visionOK=()=>!!(proxyUrl()||(VM[cfg.prov]&&cfg.key.length>=20));
+const noVis=()=>store.get('admin')==='1'?'عشان الصور تشتغل: اضغطي 🔑 وحطي المفتاح أو رابط السيرفر.':'قراءة الصور مش متاحة في الوضع الحالي. المساعد بيرد على النص بس.';
 const norm=s=>String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 let cfg={prov:'pollinations',model:'openai-fast',key:''};try{Object.assign(cfg,JSON.parse(store.get('cfg')||'{}'))}catch(e){}
 if(!PROV[cfg.prov])cfg.prov='pollinations';
@@ -437,6 +441,11 @@ function say(t){stopSay();if(!window.speechSynthesis)return false;
 function setSpk(){const b=$('spk');b.textContent=tts?'🔊':'🔇';b.classList.toggle('on',tts);b.title=tts?'إيقاف قراءة الردود':'قراءة الردود بصوت عالي'}
 function setBusy(){$('send').textContent=busy?'■ إيقاف':'إرسال'}
 function why(e){const s=e.status,m=String(e.message||'');
+ if(proxyUrl()&&e.name!=='AbortError'){
+  if(e instanceof TypeError||!navigator.onLine)return'السيرفر مش راد. راجع رابط السيرفر أو أعد المحاولة بعد شوية.';
+  if(s===401||s===403||(s===500&&/key|auth|secret|missing|not set|configur/i.test(m)))return'المفتاح مش مضبوط على السيرفر.';
+  if(s===404&&!/model/i.test(m))return'رابط السيرفر غلط (404).';
+  if(s>=500)return'السيرفر مش راد دلوقتي. جرّب بعد شوية.'}
  if(e.name==='AbortError')return'الرد اتأخر أوي واتقطع. ممكن تعيد المحاولة.';
  if(!navigator.onLine||e instanceof TypeError)return'مفيش اتصال بالإنترنت أو الخدمة مش متاحة دلوقتي. اتأكد من الاتصال وأعد المحاولة.';
  if(s===400&&/image|vision|multimodal/i.test(m))return'النموذج الحالي مش قادر يقرا الصورة دي. جرّب صورة تانية أو اكتب سؤالك نصًا.';
@@ -450,11 +459,13 @@ function why(e){const s=e.status,m=String(e.message||'');
  return'حصلت مشكلة غير متوقعة. أعد المحاولة.'}
 async function stream(list,onTok,sig){
  let pv=PROV[cfg.prov],model=cfg.model;
- if((pv.k&&cfg.key.length<20)||cfg.prov==='pollinations'){pv=PROV.pollinations;model=pv.m}
+ const px=proxyUrl();
+ if(px){pv=PROV.groq;const ch=chainFor('groq',list.some(m=>Array.isArray(m.content)));model=ch[Math.min(mIdx,ch.length-1)]}
+ else if((pv.k&&cfg.key.length<20)||cfg.prov==='pollinations'){pv=PROV.pollinations;model=pv.m}
  else{const ch=chainFor(cfg.prov,list.some(m=>Array.isArray(m.content)));if(ch)model=ch[Math.min(mIdx,ch.length-1)]}
  tried.push(model);
- const h={'Content-Type':'application/json'};if(pv.k)h.Authorization='Bearer '+cfg.key;
- const r=await fetch(pv.u,{method:'POST',signal:sig,headers:h,body:JSON.stringify({model,messages:list,stream:true})});
+ const h={'Content-Type':'application/json'};if(pv.k&&!px)h.Authorization='Bearer '+cfg.key;
+ const r=await fetch(px||pv.u,{method:'POST',signal:sig,headers:h,body:JSON.stringify(Object.assign({model,messages:list,stream:true},(pv===PROV.groq&&(/^openai\/gpt-oss/.test(model)||model==='qwen/qwen3.8-27b'))?{reasoning_effort:'low'}:{}))});
  if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&(j.error.message||j.error))||j.message||''}catch(e){}const er=new Error(typeof m==='string'&&m?m:('HTTP '+r.status));er.status=r.status;throw er}
  const ct=r.headers.get('content-type')||'';
  if(!r.body||!ct.includes('event-stream')){const d=await r.json();const t=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;if(!t)throw new Error('الرد جه فاضي');onTok(clean(t));return t}
@@ -479,9 +490,10 @@ async function gen(){
  ctl=new AbortController();let acc='',err=null,tm=false;
  let to=null;const arm=()=>{clearTimeout(to);to=setTimeout(()=>{tm=true;ctl.abort()},60000)};
  try{for(let k=0;;k++){try{arm();await stream([{role:'system',content:SYS}].concat(hist),t=>{clearTimeout(to);acc=t;paint(t)},ctl.signal);break}catch(e){const hasImg=hist.some(m=>Array.isArray(m.content));
-   const ch0=chainFor(cfg.prov,hasImg);if(ch0&&!acc&&(e.status===400||e.status===404)&&mIdx<ch0.length-1&&!ctl.signal.aborted){mIdx++;continue}
+   const ch0=chainFor(proxyUrl()?'groq':cfg.prov,hasImg);if(ch0&&!acc&&(e.status===400||e.status===404)&&mIdx<ch0.length-1&&!ctl.signal.aborted){mIdx++;continue}
    const fl=e.status===402&&/free limit|retry after/i.test(String(e.message));
-   if(!acc&&k<3&&(e.status===429||e.status>=500||fl)&&!ctl.signal.aborted){clearTimeout(to);let w=8;if(fl){const mm=/after\s+(\d+)\s*s/i.exec(String(e.message));w=Math.min(60,(mm?+mm[1]:45)+1)}
+   const kmiss=proxyUrl()&&e.status===500&&/key|auth|secret|missing|not set|configur/i.test(String(e.message));
+   if(!acc&&k<3&&!kmiss&&(e.status===429||e.status>=500||fl)&&!ctl.signal.aborted){clearTimeout(to);let w=8;if(fl){const mm=/after\s+(\d+)\s*s/i.exec(String(e.message));w=Math.min(60,(mm?+mm[1]:45)+1)}
     for(let r=w;r>0&&!ctl.signal.aborted;r--){el.body.innerHTML='<span class="hint">⏳ الخدمة المجانية مشغولة، هحاول تاني كمان '+r+' ث (ممكن تضغط إيقاف)</span>';await new Promise(x=>setTimeout(x,1000))}
     if(ctl.signal.aborted){const ab=new Error('stop');ab.name='AbortError';throw ab}
     continue}throw e}}}
@@ -530,19 +542,23 @@ $('imgIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return
  im.onerror=()=>{URL.revokeObjectURL(u);showPrev('تعذّر قراءة الصورة.')};im.src=u};
 let keyOpen=false;
 const isAdm=()=>store.get('admin')==='1';
-function keyUI(){const ok=cfg.prov==='groq'&&cfg.key.length>=20;$('kbtn').hidden=!isAdm();$('keyb').hidden=!(isAdm()&&(!ok||keyOpen))}
-$('kbtn').onclick=()=>{keyOpen=!keyOpen;keyUI()};
-$('keyS').onclick=()=>{const v=$('keyI').value.trim();if(v.length<20){$('keyM').textContent='المفتاح قصير، اتأكدي إنك نسختيه كامل.';return}
- cfg={prov:'groq',model:PROV.groq.m[0]==='m'?PROV.groq.m:PROV.groq.m,key:v};store.set('cfg',JSON.stringify(cfg));
- $('prov').value='groq';$('model').value=cfg.model;$('key').value=v;$('keyI').value='';$('keyM').textContent='';keyOpen=false;keyUI();showPrev('✅ اتفعّل مفتاح Groq. الصور والرد الأقوى شغّالين.')};
+function keyUI(){const ok=!!proxyUrl()||(cfg.prov==='groq'&&cfg.key.length>=20);$('kbtn').hidden=!isAdm();$('keyb').hidden=!(isAdm()&&(!ok||keyOpen))}
+$('kbtn').onclick=()=>{keyOpen=!keyOpen;$('proxyI').value=cfg.proxy||'';keyUI()};
+$('keyS').onclick=()=>{const v=$('keyI').value.trim(),px=$('proxyI').value.trim();
+ if(!v&&!px){$('keyM').textContent='اكتبي المفتاح أو رابط السيرفر.';return}
+ if(px&&!okUrl(px)){$('keyM').textContent='رابط السيرفر لازم يبدأ بـ https://';return}
+ if(v&&v.length<20){$('keyM').textContent='المفتاح قصير، اتأكدي إنك نسختيه كامل.';return}
+ const n=Object.assign({},cfg);if(v){n.prov='groq';n.model=PROV.groq.m;n.key=v}if(px)n.proxy=px;cfg=n;store.set('cfg',JSON.stringify(cfg));
+ $('prov').value=cfg.prov;$('model').value=cfg.model;$('key').value=cfg.key;$('proxyS').value=cfg.proxy||'';$('keyI').value='';$('proxyI').value='';$('keyM').textContent='';keyOpen=false;keyUI();showPrev(px?'✅ اتفعّل السيرفر. الصور والرد الأقوى شغّالين لكل الزوار.':'✅ اتفعّل مفتاح Groq. الصور والرد الأقوى شغّالين.')};
 keyUI();
 $('spk').onclick=()=>{if(!window.speechSynthesis){showPrev('المتصفح لا يدعم القراءة بصوت عالي. استخدمي Chrome أو Edge.');return}tts=!tts;store.set('tts',tts?'1':'0');if(!tts)stopSay();setSpk()};setSpk();
 if(window.speechSynthesis)speechSynthesis.getVoices();
 $('inp').addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\//.test(x.type));if(!f)return;e.preventDefault();if(!visionOK()){showPrev(noVis());return}const dt=new DataTransfer();dt.items.add(f);$('imgIn').files=dt.files;$('imgIn').dispatchEvent(new Event('change'))});
-$('cfgT').onclick=()=>{$('cfg').hidden=!$('cfg').hidden};
-$('prov').value=cfg.prov;$('model').value=cfg.model;$('key').value=cfg.key;
+$('cfgT').onclick=()=>{$('cfg').hidden=!$('cfg').hidden;$('chat').classList.remove('open');if(!$('cfg').hidden)setTimeout(()=>{try{$('cfg').scrollIntoView({block:'nearest'})}catch(e){}},50)};
+$('prov').value=cfg.prov;$('model').value=cfg.model;$('key').value=cfg.key;$('proxyS').value=cfg.proxy||'';
 $('prov').onchange=()=>{$('model').value=PROV[$('prov').value].m};
-$('save').onclick=()=>{cfg={prov:$('prov').value,model:$('model').value.trim(),key:$('key').value.trim()};if(cfg.prov==='groq'&&(!cfg.model||/llama-/i.test(cfg.model))){cfg.model=PROV.groq.m;$('model').value=cfg.model};store.set('cfg',JSON.stringify(cfg));$('cmsg').textContent='✅ اتحفظ.'};
+$('save').onclick=()=>{const pxv=$('proxyS').value.trim();if(pxv&&!okUrl(pxv)){$('cmsg').textContent='رابط السيرفر لازم يبدأ بـ https://';return}
+ cfg={prov:$('prov').value,model:$('model').value.trim(),key:$('key').value.trim(),proxy:pxv};if(cfg.prov==='groq'&&(!cfg.model||/llama-/i.test(cfg.model))){cfg.model=PROV.groq.m;$('model').value=cfg.model};store.set('cfg',JSON.stringify(cfg));$('cmsg').textContent='✅ اتحفظ.'};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null;
 $('mic').onclick=()=>{
@@ -577,9 +593,9 @@ const FT_PH='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQD
 function no3d(){try{document.body.classList.add('no3d')}catch(e){}}
 const MOBILE=(function(){try{return matchMedia('(max-width:820px)').matches||matchMedia('(pointer:coarse)').matches}catch(e){return innerWidth<821}})();
 const LOWPWR=MOBILE&&(((navigator.hardwareConcurrency||8)<=4)||((navigator.deviceMemory||8)<=3));
-if(!window.THREE){no3d()}
-else try{
- const R=new THREE.WebGLRenderer({canvas:$('three'),alpha:true,antialias:true});
+function init3d(){if(!window.THREE){no3d();return}
+try{
+ const R=new THREE.WebGLRenderer({canvas:$('three'),alpha:true,antialias:true});document.body.classList.remove('no3d');
  R.setPixelRatio(MOBILE?Math.min(devicePixelRatio||1,LOWPWR?1.25:1.5):Math.min(devicePixelRatio,2));
  try{const cv3=$('three');cv3.addEventListener('webglcontextlost',function(e){e.preventDefault();no3d()},false);cv3.addEventListener('webglcontextrestored',function(){document.body.classList.remove('no3d')},false)}catch(e){}
  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.1,200);C.position.set(0,0,9);
@@ -736,7 +752,12 @@ else try{
   for(let i=0;i<DN;i++){const d=dd[i];d.u+=d.v;if(d.u>1)d.u=0;const x=(d.u-.5)*34,w=x*.22+t*RB[d.b].sp,rb=RB[d.b];dp[i*3]=x;dp[i*3+1]=rb.y+Math.sin(w)*rb.amp+Math.sin(w*2.3+rb.i)*rb.amp*.35+Math.sin(d.k+t*1.5)*.25*d.r;dp[i*3+2]=rb.l.position.z+Math.cos(w*.8)*1.4+Math.cos(d.k+t)*.3*d.r}
   dg.attributes.position.needsUpdate=true;
   C.position.x+=(mx*1.6-C.position.x)*.03;C.position.y+=(-my*1.1-C.position.y)*.03;C.lookAt(0,0,0);if(!MOBILE||(++fc&1)===0)R.render(S,C);requestAnimationFrame(loop)})();
-}catch(e){no3d()}
+}catch(e){no3d()}}
+/* الخلفية ثلاثية الأبعاد بتتحمّل بعد ما الصفحة والشات يبقوا جاهزين، ولو فشلت الشات يفضل شغال */
+no3d();
+(function(){let done=0;function ld(){if(done)return;done=1;try{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';t.onload=function(){try{init3d()}catch(e){no3d()}};t.onerror=no3d;document.head.appendChild(t)}catch(e){no3d()}}
+ function sch(){setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,200)})(ld,{timeout:2500})},150)}
+ if(document.readyState==='complete')sch();else addEventListener('load',sch)})();
 </script>
 
 <!-- EmailJS visit notifier: one email per browser session, silent on failure -->
