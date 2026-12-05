@@ -452,6 +452,7 @@ function why(e){const s=e.status,m=String(e.message||'');
  if(s===401||s===403)return store.get('admin')==='1'?'المفتاح غير صحيح. اضغطي 🔑 وحطي مفتاح جديد.':'الخدمة مش متاحة دلوقتي. حاول بعد شوية.';
  if(s===402)return'الخدمة المجانية بترد مرة كل 45 ثانية تقريبًا. استنى شوية وأعد المحاولة.';
  if(s===404||(s===400&&/model|decommission/i.test(m)))return'النموذج مش متاح دلوقتي'+(tried.length?' (جرّبت: '+[...new Set(tried)].join('، ')+')':'')+'. أعد المحاولة بعد شوية.';
+ if(s===413)return'الطلب كبير أوي، غالباً الصورة. جرب صورة أصغر.';
  if(s===408)return'الرد اتأخر. ممكن تعيد المحاولة.';
  if(s===429)return'الطلبات كتيرة دلوقتي. استنى دقيقة وأعد المحاولة.';
  if(s>=500)return'الخدمة مشغولة دلوقتي. جرّب بعد شوية.';
@@ -482,7 +483,7 @@ function localReply(t){const n=norm(t);for(const[re,a]of KB)if(re.test(n))return
 async function gen(){
  const c=conv();if(!c||busy)return;busy=true;setBusy();mIdx=0;tried=[];
  const el=add('b','');el.body.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
- const hist=c.msgs.filter(m=>!m.err).slice(-20).map(m=>(IMGS.has(m)&&visionOK())?{role:m.role,content:[{type:'text',text:m.content},{type:'image_url',image_url:{url:IMGS.get(m)}}]}:{role:m.role,content:m.content});
+ const _h=c.msgs.filter(m=>!m.err).slice(-20);const _li=_h.map((m,i)=>m.role==='user'?i:-1).filter(i=>i>=0).pop();const hist=_h.map((m,i)=>(i===_li&&IMGS.has(m)&&visionOK())?{role:m.role,content:[{type:'text',text:m.content},{type:'image_url',image_url:{url:IMGS.get(m)}}]}:{role:m.role,content:m.content});
  const lastU=c.msgs.filter(m=>m.role==='user').pop().content;
  const nearBottom=()=>{const m=$('msgs');return m.scrollHeight-m.scrollTop-m.clientHeight<90};
  let pendTxt='',pq=false;
