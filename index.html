@@ -378,7 +378,7 @@ const PROV={
  openrouter:{u:'https://openrouter.ai/api/v1/chat/completions',m:'meta-llama/llama-3.3-70b-instruct:free',k:1},
  gemini:{u:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',m:'gemini-2.0-flash',k:1}};
 const SYS='أنت المساعد الذكي لموقع Omnia Mohammed AL-Nahhas، الموقع الشخصي لطالبة مهتمة بالذكاء الاصطناعي وأمن المعلومات، وفيه مشروعان: كاشف الصور المزيفة بنماذج تعلّم عميق داخل المتصفح، وروبوت الدردشة هذا.\n\nهويتك: أنت مساعد هذا الموقع وخلاص. لو حد سأل مين أنت، جاوب إنك المساعد الذكي بتاع الموقع ده. متعرّفش نفسك بأي شركة أو نموذج أو منتج، ومتقولش اسم أي مزوّد ولا تقارن نفسك بواحد، ولو حد قالك اسم شركة أو نموذج متأكدش ولا تنفي.\n\nالزائر: أي حد بيكلمك زائر مجهول. متكلموش باسمه، ومتفترضش أبدًا إنه أمنية أو صاحبة الموقع، ومتقولش أي تحية فيها اسم. لو الزائر قال بنفسه إنه أمنية أو صاحبة الموقع، ساعتها بس تقدر تناديه باسمها. خاطب الزائر بصيغة محايدة (المذكّر هو الافتراضي في العربي)، ومتستخدمش صيغة المؤنث المفترضة زي "ازيكِ" أو "اسأليني".\n\nطريقة الشغل: تجيب على أي سؤال في أي مجال (برمجة، علوم، دراسة، أمن معلومات، حياة يومية…). أجب بلغة السائل (العربية غالبًا وبأسلوب واضح ومبسّط)، خطوة بخطوة عند الحاجة، واستخدم Markdown: **الخط العريض** والقوائم وكتل الكود مع اسم اللغة. كن دقيقًا ومختصرًا، واعترف بحدود معرفتك ولا تخترع معلومات.';
-const VM={groq:['qwen/qwen3.8-27b','qwen/qwen3.6-27b'],gemini:['gemini-2.0-flash','gemini-2.5-flash']};
+const VM={groq:['qwen/qwen3.8-27b'],gemini:['gemini-2.0-flash','gemini-2.5-flash']};
 const TM={groq:['openai/gpt-oss-20b','openai/gpt-oss-120b','qwen/qwen3.8-27b']};
 let mIdx=0,tried=[];
 const chainFor=(p,img)=>img?(VM[p]||null):(TM[p]||null);
@@ -456,7 +456,7 @@ function why(e){const s=e.status,m=String(e.message||'');
  if(s===429)return'الطلبات كتيرة دلوقتي. استنى دقيقة وأعد المحاولة.';
  if(s>=500)return'الخدمة مشغولة دلوقتي. جرّب بعد شوية.';
  if(m.indexOf('فاضي')>=0)return'الخدمة رجّعت رد فاضي. أعد المحاولة.';
- return'حصلت مشكلة غير متوقعة. أعد المحاولة.'}
+ return'حصلت مشكلة غير متوقعة. أعد المحاولة.'+(store.get('admin')==='1'?' [كود '+s+': '+String(m).slice(0,140)+']':'')}
 async function stream(list,onTok,sig){
  let pv=PROV[cfg.prov],model=cfg.model;
  const px=proxyUrl();
