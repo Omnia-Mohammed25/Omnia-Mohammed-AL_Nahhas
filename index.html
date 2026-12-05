@@ -768,9 +768,10 @@ no3d();
   try {
     var host = location.hostname;
     if (!host || host === 'localhost' || host === '127.0.0.1' || location.protocol === 'file:') return;
-    if (sessionStorage.getItem('pv_email_sent')) return;
     if (typeof emailjs === 'undefined') return;
-    sessionStorage.setItem('pv_email_sent', '1');
+    var dayKey = (function(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); })();
+    try { if (localStorage.getItem('pv_email_day') === dayKey) return; } catch (e) {}
+    try { localStorage.setItem('pv_email_day', dayKey); } catch (e) {}
     emailjs.init({ publicKey: 'CU_BUR7wl10aQYjFV' });
     var timeCairo;
     try { timeCairo = new Date().toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'full', timeStyle: 'medium' }); }
