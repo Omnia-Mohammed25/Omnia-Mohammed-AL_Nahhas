@@ -1,5 +1,5 @@
 /* Omnia portfolio - minimal same-origin service worker */
-var CACHE = 'omnia-site-v1';
+var CACHE = 'omnia-site-v2';
 var ASSETS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
